@@ -1,8 +1,8 @@
 import React from "react";
 
-export default IndexPage;
+export default { Page };
 
-function IndexPage() {
+function Page() {
   return (
     <>
       <h1>404 Not Found</h1>
