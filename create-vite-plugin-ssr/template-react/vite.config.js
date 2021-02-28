@@ -1,6 +1,6 @@
-const reactRefresh = require("@vitejs/plugin-react-refresh");
-const ssr = require("vite-plugin-ssr");
+import reactRefresh from "@vitejs/plugin-react-refresh";
+import ssr from "vite-plugin-ssr";
 
-module.exports = {
+export default {
   plugins: [reactRefresh(), ssr()],
 };
