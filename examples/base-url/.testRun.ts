@@ -3,31 +3,31 @@ import { page, run, autoRetry, fetchHtml, partRegex, urlBase } from '../../libfr
 export { testRun }
 
 function testRun(
-  cmd: 'npm run dev' | 'npm run dev:base-url' | 'npm run prod:ssr' | 'npm run prod:ssg',
-  { noBaseUrl }: { noBaseUrl?: true } = {},
+  cmd: 'npm run dev' | 'npm run dev:base-url' | 'npm run prod:ssr' | 'npm run prod:ssg' | 'npm run start',
+  { base = '/', baseAssets }: { base?: '/' | '/some/base-url/'; baseAssets?: 'http://localhost:8080/cdn/' } = {},
 ) {
-  const baseUrl = noBaseUrl ? '' : '/some/base-url'
-  const addBaseUrl = (url: string) => baseUrl + url
+  const addBaseHtml = (url: string) => base.slice(0, -1) + url
+  const addBaseAssets = (url: string) => (baseAssets ?? base).slice(0, -1) + url
   const isDev = cmd.startsWith('npm run dev')
 
   run(cmd)
 
   test('URLs are correctly contain Base URL in HTML', async () => {
-    const html = await fetchHtml(addBaseUrl('/'))
+    const html = await fetchHtml(addBaseHtml('/'))
 
     expect(html).toContain('<h1>Welcome</h1>')
-    expect(html).toContain(`<a href="${addBaseUrl('/')}">Home</a>`)
-    expect(html).toContain(`<a href="${addBaseUrl('/about')}">About</a>`)
-    expect(html).toContain(`<link rel="manifest" href="${addBaseUrl('/manifest.json')}">`)
+    expect(html).toContain(`<a href="${addBaseHtml('/')}">Home</a>`)
+    expect(html).toContain(`<a href="${addBaseHtml('/about')}">About</a>`)
+    expect(html).toContain(`<link rel="manifest" href="${addBaseAssets('/manifest.json')}">`)
     if (isDev) {
-      expect(html).toContain(`<link rel="icon" href="${addBaseUrl('/renderer/logo.svg')}" />`)
+      expect(html).toContain(`<link rel="icon" href="${addBaseAssets('/renderer/logo.svg')}" />`)
     } else {
-      expect(html).toMatch(partRegex`<link rel="icon" href="${addBaseUrl('/assets/logo.')}${/[a-zA-Z0-9]+/}.svg" />`)
+      expect(html).toMatch(partRegex`<link rel="icon" href="${addBaseAssets('/assets/logo.')}${/[a-zA-Z0-9]+/}.svg" />`)
     }
   })
 
   test('page is rendered to the DOM and interactive', async () => {
-    await page.goto(urlBase + baseUrl)
+    await page.goto(urlBase + addBaseHtml('/').slice(0, -1))
     expect(await page.textContent('h1')).toBe('Welcome')
     expect(await page.textContent('button')).toBe('Counter 0')
     await autoRetry(async () => {
@@ -37,7 +37,7 @@ function testRun(
   })
 
   test('Client Routing', async () => {
-    await page.click(`a[href="${addBaseUrl('/about')}"]`)
+    await page.click(`a[href="${addBaseHtml('/about')}"]`)
     await autoRetry(async () => {
       expect(await page.textContent('h1')).toBe('About')
     })
