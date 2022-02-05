@@ -7,7 +7,7 @@ import { useContext } from 'preact/hooks'
 export { PageContextProvider }
 export { usePageContext }
 
-const Context = createContext < PageContext > undefined
+const Context = createContext(undefined)
 
 const PageContextProvider = function ({ pageContext, children }) {
   return <Context.Provider value={pageContext}>{children}</Context.Provider>
